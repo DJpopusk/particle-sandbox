@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "model_path": "assets/models/CubeSat-2.obj",
+  "record_path": "captures/atmosphere_run.mp4",
+  "timer_seconds": 8.0,
+  "simulation_speed": 1.0,
+  "domain_scale": {
+    "x": 1.0,
+    "y": 1.0,
+    "z": 1.0
+  },
+  "model_rotation_deg": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "object_reaction": {
+    "move_force": 1.0,
+    "return_strength": 1.2,
+    "hit_wobble": 1.0
+  },
+  "environment": {
+    "concentration": 500,
+    "flow_mode": "wall",
+    "flow_x": 2.2,
+    "flow_y": 0.0,
+    "flow_z": 0.0,
+    "turbulence": 0.35,
+    "resistance": 1.2,
+    "particle_size": 6.0,
+    "particle_mass": 1.0,
+    "spawn_speed": 1.4,
+    "restitution": 0.65,
+    "jet_width": 1.5,
+    "jet_height": 1.0,
+    "vortex_strength": 2.1,
+    "particle_bounce": 0.85,
+    "particle_mixing": 0.16,
+    "surface_sliding": 0.45
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "model_path": "assets/models/CubeSat-2.obj",
+  "record_path": "captures/tornado_run.mp4",
+  "timer_seconds": 10.0,
+  "simulation_speed": 1.0,
+  "domain_scale": {
+    "x": 1.1,
+    "y": 1.2,
+    "z": 1.2
+  },
+  "model_rotation_deg": {
+    "x": 0.0,
+    "y": 25.0,
+    "z": 0.0
+  },
+  "object_reaction": {
+    "move_force": 0.8,
+    "return_strength": 0.9,
+    "hit_wobble": 1.4
+  },
+  "environment": {
+    "concentration": 900,
+    "flow_mode": "tornado",
+    "flow_x": 1.9,
+    "flow_y": 0.0,
+    "flow_z": 0.0,
+    "turbulence": 0.5,
+    "resistance": 0.8,
+    "particle_size": 6.0,
+    "particle_mass": 1.2,
+    "spawn_speed": 1.6,
+    "restitution": 0.55,
+    "jet_width": 1.6,
+    "jet_height": 1.2,
+    "vortex_strength": 2.8,
+    "particle_bounce": 0.82,
+    "particle_mixing": 0.18,
+    "surface_sliding": 0.62
+  }
+}

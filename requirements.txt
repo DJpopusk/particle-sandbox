@@ -1,0 +1,8 @@
+glfw>=2.6
+imageio>=2.36
+imageio-ffmpeg>=0.5
+imgui-bundle>=1.92
+moderngl>=5.8
+numpy>=1.26
+pyrr>=0.10
+trimesh>=4.4
