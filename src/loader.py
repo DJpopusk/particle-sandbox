@@ -57,7 +57,10 @@ def load_model(path: pathlib.Path, target_size: float = 2.6) -> ModelData:
     if longest > 1e-6:
         mesh.apply_scale(target_size / longest)
 
-    return _mesh_to_model(mesh, path, path.stem)
+    try:
+        return _mesh_to_model(mesh, path, path.stem)
+    except Exception:
+        return fallback_box()
 
 
 def build_box_lines(bounds: np.ndarray) -> np.ndarray:
@@ -197,14 +200,26 @@ def _build_outline(mesh: trimesh.Trimesh) -> np.ndarray:
 
 def _build_collision_field(mesh: trimesh.Trimesh, longest_size: float) -> CollisionField:
     pitch = float(np.clip(longest_size / 34.0, 0.04, 0.12))
-    voxels = mesh.voxelized(pitch)
-    matrix = voxels.matrix.astype(bool)
-    padded = np.pad(matrix, 2, mode="constant", constant_values=False)
-    distance = ndimage.distance_transform_edt(~padded).astype(np.float32) * pitch
-    origin = np.array(voxels.translation, dtype=np.float32) - pitch * 2.0
-    return CollisionField(
-        distance=distance,
-        origin=origin,
-        pitch=pitch,
-        shape=tuple(int(v) for v in distance.shape),
-    )
+    try:
+        voxels = mesh.voxelized(pitch)
+        matrix = voxels.matrix.astype(bool)
+        padded = np.pad(matrix, 2, mode="constant", constant_values=False)
+        distance = ndimage.distance_transform_edt(~padded).astype(np.float32) * pitch
+        origin = np.array(voxels.translation, dtype=np.float32) - pitch * 2.0
+        return CollisionField(
+            distance=distance,
+            origin=origin,
+            pitch=pitch,
+            shape=tuple(int(v) for v in distance.shape),
+        )
+    except Exception:
+        bounds = np.array(mesh.bounds, dtype=np.float32)
+        size = bounds[1] - bounds[0]
+        shape = np.maximum(np.ceil(size / max(pitch, 1e-6)).astype(np.int32) + 5, 7)
+        distance = np.full(tuple(int(v) for v in shape), 10.0 * pitch, dtype=np.float32)
+        return CollisionField(
+            distance=distance,
+            origin=bounds[0] - pitch * 2.0,
+            pitch=pitch,
+            shape=tuple(int(v) for v in distance.shape),
+        )

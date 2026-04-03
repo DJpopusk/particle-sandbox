@@ -465,6 +465,13 @@ def run_verify(model_path: pathlib.Path, steps: int):
     )
 
 
+def normalize_model_path(value) -> pathlib.Path:
+    text = str(value).strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in {"'", '"'}:
+        text = text[1:-1].strip()
+    return pathlib.Path(text).expanduser()
+
+
 def main():
     global imgui, GlfwRenderer, IMGUI_ERROR
     parser = argparse.ArgumentParser()
@@ -542,10 +549,21 @@ def main():
 
     def apply_model(path_value: pathlib.Path):
         nonlocal current_model, simulation, status_text
-        model_file = pathlib.Path(path_value).expanduser()
+        model_file = normalize_model_path(path_value)
         if not model_file.exists():
-            status_text = f"File not found, fallback used: {model_file}"
-        model = load_model(model_file)
+            status_text = f"Model not found: {model_file}"
+            return
+        if model_file.is_dir():
+            status_text = f"Expected file, got folder: {model_file}"
+            return
+        try:
+            model = load_model(model_file)
+        except Exception as exc:  # noqa: BLE001
+            status_text = f"Model load error: {exc}"
+            return
+        if model.name == "Fallback box" and model_file.name != "fallback_box":
+            status_text = f"Could not load model: {model_file.name}"
+            return
         current_model = model
         mesh_renderer.set_model(model.vertices, model.normals)
         apply_domain()
@@ -694,6 +712,10 @@ def main():
         nonlocal paused, model_path_text, timed_run_active
         if imgui_renderer is not None:
             imgui_renderer.keyboard_callback(win, key, scancode, action, mods)
+            io = imgui.get_io()
+            shortcut_mod = mods & (glfw.MOD_SUPER | glfw.MOD_CONTROL)
+            if io.want_capture_keyboard or io.want_text_input or shortcut_mod:
+                return
         if action == glfw.PRESS:
             if key == glfw.KEY_ESCAPE:
                 glfw.set_window_should_close(win, True)
@@ -823,9 +845,10 @@ def main():
             imgui.set_next_window_size((380.0, 700.0), imgui.Cond_.always)
             imgui.begin("Environment")
 
-            changed, model_path_text = imgui.input_text("Model path", model_path_text, 512)
+            changed, model_path_text = imgui.input_text("Model path", model_path_text)
             if imgui.button("Load path"):
-                apply_model(pathlib.Path(model_path_text).expanduser())
+                model_path_text = str(normalize_model_path(model_path_text))
+                apply_model(model_path_text)
             imgui.same_line()
             if imgui.button("Reset"):
                 simulation.reset()
@@ -835,7 +858,7 @@ def main():
                 if recorder.active:
                     stop_recording()
 
-            changed, config_path_text = imgui.input_text("Config path", config_path_text, 512)
+            changed, config_path_text = imgui.input_text("Config path", config_path_text)
             if imgui.button("Load config"):
                 load_config(pathlib.Path(config_path_text).expanduser())
             imgui.same_line()
@@ -941,7 +964,7 @@ def main():
 
             changed, paused = imgui.checkbox("Pause", paused)
             imgui.separator()
-            changed, record_path_text = imgui.input_text("Record path", record_path_text, 512)
+            changed, record_path_text = imgui.input_text("Record path", record_path_text)
             changed, timed_run_seconds = imgui.slider_float("Timer seconds", timed_run_seconds, 2.0, 60.0)
             if imgui.button("Start timer"):
                 start_timed_run(with_record=False)
