@@ -18,7 +18,7 @@
 - `assets/models/galileo.stl` — модель из NASA 3D Resources
 - `assets/models/cygnss.stl` — модель из NASA 3D Resources
 - `assets/models/CubeSat-2.obj`
-- `assets/models/Zorkiy_2M_09_03_2025 (2).obj`
+- `assets/models/Zorkiy_2M_09_03_2025.obj`
 
 Источник:
 - `https://github.com/nasa/NASA-3D-Resources`
